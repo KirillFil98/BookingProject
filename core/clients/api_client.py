@@ -20,7 +20,7 @@ class ApiClient:
         self.base_url = self.get_base_url(environment)
         self.session = requests.Session()
         self.session.headers = {
-            "Content-type": "application/json"
+            "Accept": "application/json"
         }
 
     def get_base_url(self, environment: Environment) -> str:
@@ -47,7 +47,7 @@ class ApiClient:
 
     def ping(self):
         with allure.step("Ping api client"):
-            url = f"{self.base_url}{Endpoints.PING_ENDPOINT}"
+            url = f"{self.base_url}{Endpoints.PING_ENDPOINT.value}"
             response = self.session.get(url)
             response.raise_for_status()
         with allure.step("Check status code"):
@@ -56,19 +56,20 @@ class ApiClient:
 
     def auth(self):
         with allure.step("Auth"):
-            url = f"{self.base_url}{Endpoints.AUTH_ENDPOINT}"
-            payload = {"username" : Users.USERNAME, "password" : Users.PASSWORD}
-            response = self.session.post(url, json=payload, timeout=Timeout.TIMEOUT)
+            url = f"{self.base_url}{Endpoints.AUTH_ENDPOINT.value}"
+            payload = {"username" : Users.USERNAME.value, "password" : Users.PASSWORD.value}
+            response = self.session.post(url, json=payload, timeout=Timeout.TIMEOUT.value)
             response.raise_for_status()
         with allure.step("Check status code"):
             assert response.status_code == 200, f"Unexpected status code {response.status_code}"
-        token = response.json()["token"]
+        token = response.json().get("token")
         with allure.step("Update header with token"):
             self.session.headers.update({"Authorization": f"Bearer {token}"})
+        return token
 
     def get_booking_by_id(self, booking_id):
         with allure.step("Get booking by id"):
-            url = f"{self.base_url}/{Endpoints.BOOKING_ENDPOINT}/{booking_id}"
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}/{booking_id}"
             response = self.session.get(url)
             response.raise_for_status()
         with allure.step("Check status code"):
@@ -77,8 +78,8 @@ class ApiClient:
 
     def detele_booking_by_id(self, booking_id):
         with allure.step("Delete booking by id"):
-            url = f"{self.base_url}/{Endpoints.BOOKING_ENDPOINT}/{booking_id}"
-            response = self.session.delete(url, auth=HTTPBasicAuth(Users.USERNAME, Users.PASSWORD))
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}/{booking_id}"
+            response = self.session.delete(url, auth=HTTPBasicAuth(Users.USERNAME.value, Users.PASSWORD.value))
             response.raise_for_status()
         with allure.step("Check status code"):
             assert response.status_code == 201, f"Unexpected status code {response.status_code}"
@@ -86,16 +87,15 @@ class ApiClient:
 
     def create_booking(self, booking_data):
         with allure.step("Create booking"):
-            url = f"{self.base_url}/{Endpoints.BOOKING_ENDPOINT}"
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}"
             response = self.session.post(url, json=booking_data)
-            response.raise_for_status()
         with allure.step("Check status code"):
             assert response.status_code == 200, f"Unexpected status code {response.status_code}"
         return response.json()
 
     def get_booking_ids(self, params=None):
         with allure.step("Get booking ids"):
-            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT}"
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}"
             response = self.session.get(url, params=params)
             response.raise_for_status()
         with allure.step("Check status code"):
@@ -104,8 +104,8 @@ class ApiClient:
 
     def update_booking_by_id(self, booking_id, booking_data):
         with allure.step("Update booking by id"):
-            url = f"{self.base_url}/{Endpoints.BOOKING_ENDPOINT}/{booking_id}"
-            response = self.session.put(url, auth=HTTPBasicAuth(Users.USERNAME, Users.PASSWORD), json=booking_data)
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}/{booking_id}"
+            response = self.session.put(url, auth=HTTPBasicAuth(Users.USERNAME.value, Users.PASSWORD.value), json=booking_data)
             response.raise_for_status()
         with allure.step("Check status code"):
             assert response.status_code == 200, f"Unexpected status code {response.status_code}"
@@ -113,8 +113,8 @@ class ApiClient:
 
     def partial_update_booking_by_id(self, booking_id, booking_data):
         with allure.step("Partial update booking by id"):
-            url = f"{self.base_url}/{Endpoints.BOOKING_ENDPOINT}/{booking_id}"
-            response = self.session.patch(url, auth=HTTPBasicAuth(Users.USERNAME, Users.PASSWORD), json=booking_data)
+            url = f"{self.base_url}{Endpoints.BOOKING_ENDPOINT.value}/{booking_id}"
+            response = self.session.patch(url, auth=HTTPBasicAuth(Users.USERNAME.value, Users.PASSWORD.value), json=booking_data)
             response.raise_for_status()
         with allure.step("Check status code"):
             assert response.status_code == 200, f"Unexpected status code {response.status_code}"
